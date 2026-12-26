@@ -1,0 +1,33 @@
+name: Automated Kaggle GPU Training
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "data/cyber_audit_train.jsonl"
+      - "config/training_config.yaml"
+      - "training/**"
+
+jobs:
+  push-to-kaggle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pre-flight validation (0 GPU cost)
+        run: |
+          pip install -r requirements.txt
+          python3 data/validate_dataset.py
+          python3 training/train_qlora.py --dry-run
+      - name: Push & run notebook on Kaggle GPU
+        if: ${{ secrets.KAGGLE_USERNAME != '' && secrets.KAGGLE_KEY != '' }}
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          pip install kaggle
+          kaggle kernels push -p training/
+          echo "Notebook pushed to Kaggle GPU queue. Check status with: kaggle kernels status anpanapro/aegis-sec-ai-qlora-trainer"
