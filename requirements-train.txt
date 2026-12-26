@@ -1,10 +1,11 @@
-torch>=2.4.0
-transformers>=4.46.0
-peft>=0.13.0
-trl>=0.12.0
-bitsandbytes>=0.44.0
-accelerate>=1.0.0
-datasets>=3.0.0
-huggingface_hub>=0.26.0
+# GPU training dependencies (keep Kaggle/Colab preinstalled CUDA torch)
+transformers>=4.57.0
+peft>=0.15.0
+trl>=0.16.0
+bitsandbytes>=0.45.0
+accelerate>=1.4.0
+datasets>=3.2.0
+huggingface_hub>=0.28.0
 pyyaml>=6.0.2
 sentencepiece>=0.2.0
+safetensors>=0.4.5

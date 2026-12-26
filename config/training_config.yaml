@@ -1,7 +1,7 @@
 # Aegis Sec AI — QLoRA Training Configuration (Tuned for 16GB T4 / 2xT4 Free Compute)
 model:
   base_model_id: "huihui-ai/Huihui-Qwen3.5-9B-abliterated"
-  # Alternative for 2xT4 / L4 / A100:
+  # Alternative for L4 / A100 / multi-GPU:
   # base_model_id: "huihui-ai/Huihui-Qwen3.8-27B-abliterated"
   torch_dtype: "auto"
   load_in_4bit: true
@@ -14,6 +14,7 @@ lora:
   lora_dropout: 0.05
   bias: "none"
   task_type: "CAUSAL_LM"
+  # Applied only to language-model projection layers (excludes vision encoder on multimodal Qwen3.5)
   target_modules:
     - "q_proj"
     - "k_proj"
@@ -25,17 +26,17 @@ lora:
 
 dataset:
   train_file: "data/cyber_audit_train.jsonl"
-  max_seq_length: 2048
+  max_seq_length: 1536
 
 training:
   output_dir: "outputs/aegis-qwen3.5-9b-sec-lora"
   num_train_epochs: 3
   per_device_train_batch_size: 1
-  gradient_accumulation_steps: 8
+  gradient_accumulation_steps: 4
   learning_rate: 2.0e-4
   lr_scheduler_type: "cosine"
   warmup_ratio: 0.05
-  logging_steps: 5
+  logging_steps: 2
   save_strategy: "epoch"
   optim: "paged_adamw_8bit"
   gradient_checkpointing: true
