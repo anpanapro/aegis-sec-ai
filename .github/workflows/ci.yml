@@ -1,0 +1,24 @@
+name: Aegis Sec AI Pre-flight & API CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install lightweight API deps
+        run: pip install -r requirements.txt
+      - name: Validate ChatML dataset
+        run: python3 data/validate_dataset.py
+      - name: Dry-run QLoRA config
+        run: python3 training/train_qlora.py --dry-run
+      - name: Run API & Auth tests
+        run: python3 tests/test_aegis.py
