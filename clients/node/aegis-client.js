@@ -5,9 +5,14 @@
  * Drop into any Node 20+ project (e.g. CitePulse, SaaS backends, CI scripts).
  */
 class AegisClient {
-  constructor({ baseUrl = process.env.AEGIS_HUB_URL || 'http://127.0.0.1:8090', apiKey = process.env.AEGIS_API_KEY || '' } = {}) {
+  constructor({
+    baseUrl = process.env.AEGIS_HUB_URL || 'http://127.0.0.1:8090',
+    apiKey = process.env.AEGIS_API_KEY || '',
+    timeoutMs = 60000
+  } = {}) {
     this.baseUrl = String(baseUrl).replace(/\/+$/, '');
     this.apiKey = apiKey;
+    this.timeoutMs = Number(timeoutMs) > 0 ? Number(timeoutMs) : 60000;
   }
 
   async _post(path, payload) {
@@ -16,7 +21,8 @@ class AegisClient {
     const res = await fetch(`${this.baseUrl}${path}`, {
       method: 'POST',
       headers,
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(this.timeoutMs)
     });
     if (!res.ok) {
       const text = await res.text().catch(() => '');

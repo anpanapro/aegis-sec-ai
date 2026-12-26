@@ -7,10 +7,12 @@ Supports --dry-run on CPU to validate config & dataset before touching any GPU.
 """
 
 import argparse
+import gc
 import inspect
 import json
 import math
 from pathlib import Path
+import shutil
 import yaml
 
 
@@ -80,6 +82,7 @@ def load_base_model(model_id: str, bnb_config, compute_dtype):
         "quantization_config": bnb_config,
         # Pin to GPU 0 for single-model QLoRA to avoid bitsandbytes/Trainer device mismatch on 2xT4
         "device_map": {"": 0},
+        "low_cpu_mem_usage": True,
         "trust_remote_code": True,
     }
     try:
@@ -175,10 +178,16 @@ def main():
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA GPU required for training. Use --dry-run on CPU or run on Kaggle/Colab GPU.")
 
+    free_disk_gb = shutil.disk_usage(".").free / (1024 ** 3)
+    free_vram_gb, total_vram_gb = (x / (1024 ** 3) for x in torch.cuda.mem_get_info(0))
     major, minor = torch.cuda.get_device_capability(0)
     use_bf16 = major >= 8  # True hardware bf16 (Ampere+); Tesla T4 (sm_75) uses fp16
     compute_dtype = torch.bfloat16 if use_bf16 else torch.float16
-    print(f"GPU: {torch.cuda.get_device_name(0)} (sm_{major}{minor}) | compute_dtype={compute_dtype}")
+    print(
+        f"GPU: {torch.cuda.get_device_name(0)} (sm_{major}{minor}) | "
+        f"VRAM free/total: {free_vram_gb:.1f}/{total_vram_gb:.1f} GB | "
+        f"Disk free: {free_disk_gb:.1f} GB | compute_dtype={compute_dtype}"
+    )
 
     bnb_config = BitsAndBytesConfig(
         load_in_4bit=cfg["model"]["load_in_4bit"],
@@ -251,6 +260,10 @@ def main():
         trainer.model.push_to_hub(args.push_to_hub)
         tokenizer.push_to_hub(args.push_to_hub)
         print(f"Pushed adapter to Hugging Face Hub: {args.push_to_hub}")
+
+    del trainer, model
+    gc.collect()
+    torch.cuda.empty_cache()
 
 
 if __name__ == "__main__":
