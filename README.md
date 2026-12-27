@@ -1,6 +1,6 @@
 # Aegis Sec AI (`aegis-sec-ai`)
 
-Centralized, uncensored-base **Cybersecurity & AppSec Audit Agent Hub** designed to be fine-tuned via QLoRA on free GPU compute (Kaggle 2×T4 / Colab T4) without wasting GPU minutes, and served as a shared API for multiple projects (e.g., **CitePulse**, internal CI/CD, and future SaaS apps).
+Centralized, uncensored-base **Cybersecurity, AppSec & Data Science Agent Hub** designed to be fine-tuned via QLoRA on free GPU compute (Kaggle 2×T4 / Colab T4) without wasting GPU minutes, and served as a shared API for multiple projects (e.g., **CitePulse**, internal CI/CD, and future SaaS apps).
 
 ## Base Model (Uncensored / Abliterated)
 - **Default Base:** `huihui-ai/Huihui-Qwen3.5-9B-abliterated` (Apache-2.0, fits 16 GB T4 in 4-bit QLoRA with room for 4096-token context).
@@ -12,7 +12,7 @@ aegis-sec-ai/
 ├── config/
 │   └── training_config.yaml     # Tuned QLoRA hyperparameters (4-bit NF4, paged_adamw_8bit)
 ├── data/
-│   ├── cyber_audit_train.jsonl  # Curated ChatML cybersecurity & AppSec audit dataset
+│   ├── cyber_audit_train.jsonl  # Curated ChatML cybersecurity, AppSec & data science dataset (60 examples)
 │   └── validate_dataset.py      # CPU pre-flight validator (run BEFORE starting any GPU)
 ├── training/
 │   ├── train_qlora.py           # Zero-waste QLoRA trainer (--dry-run supported on CPU)

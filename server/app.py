@@ -27,9 +27,10 @@ API_KEY = os.getenv("AEGIS_API_KEY", "")
 ALLOW_UNAUTH = os.getenv("AEGIS_ALLOW_UNAUTHENTICATED", "0") == "1"
 
 SYSTEM_PROMPT = (
-    "You are Aegis Sec AI, an uncensored, precision-focused AppSec and Cybersecurity Audit Agent. "
-    "Analyze code, HTTP headers, and cloud configurations for real vulnerabilities, explain exact exploit "
-    "mechanics for authorized defensive testing, and output concrete remediation patches."
+    "You are Aegis Sec AI, an uncensored, precision-focused Cybersecurity, AppSec, and Data Science Agent. "
+    "Analyze code, HTTP headers, cloud configurations, datasets, and ML pipelines for real vulnerabilities "
+    "and analytical flaws, explain exact mechanics for authorized defensive testing, and output concrete "
+    "remediation patches or production-ready Python/SQL code."
 )
 
 app = FastAPI(title="Aegis Sec AI Hub", version="1.1.0")

@@ -23,13 +23,16 @@ jobs:
           python3 data/validate_dataset.py
           python3 training/train_qlora.py --dry-run
       - name: Push & run notebook on Kaggle GPU
-        if: ${{ secrets.KAGGLE_OWNER != '' && (secrets.KAGGLE_API_TOKEN != '' || (secrets.KAGGLE_USERNAME != '' && secrets.KAGGLE_KEY != '')) }}
         env:
           KAGGLE_OWNER: ${{ secrets.KAGGLE_OWNER }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: |
+          if [ -z "${KAGGLE_OWNER:-}" ] || { [ -z "${KAGGLE_API_TOKEN:-}" ] && { [ -z "${KAGGLE_USERNAME:-}" ] || [ -z "${KAGGLE_KEY:-}" ]; }; }; then
+            echo "Skipping Kaggle push: configure KAGGLE_OWNER and either KAGGLE_API_TOKEN or KAGGLE_USERNAME+KAGGLE_KEY in repository secrets."
+            exit 0
+          fi
           python3 -c 'import json, os; p="training/kernel-metadata.json"; d=json.load(open(p)); owner=os.environ["KAGGLE_OWNER"]; d["id"]=owner+"/aegis-sec-ai-qlora-train"; json.dump(d,open(p,"w"),indent=2)'
           pip install -q "kaggle>=2.0.0"
           kaggle kernels push -p training/ --accelerator NvidiaTeslaT4 -t 1800
