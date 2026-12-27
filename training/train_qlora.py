@@ -171,7 +171,7 @@ def main():
 
     import torch
     from datasets import Dataset
-    from peft import LoraConfig, prepare_model_for_kbit_training
+    from peft import LoraConfig
     from transformers import AutoTokenizer, BitsAndBytesConfig
     from trl import SFTTrainer
 
@@ -207,14 +207,23 @@ def main():
     if hasattr(model, "text_config"):
         model.text_config.use_cache = False
 
-    if cfg["model"]["load_in_4bit"]:
-        model = prepare_model_for_kbit_training(
-            model,
-            use_gradient_checkpointing=bool(tcfg["gradient_checkpointing"]),
-            gradient_checkpointing_kwargs={"use_reentrant": False},
-        )
-    elif tcfg["gradient_checkpointing"]:
-        model.enable_input_require_grads()
+    # Memory-safe k-bit setup: avoid PEFT's prepare_model_for_kbit_training upcasting
+    # Qwen3.5's huge embed_tokens/lm_head (~3.8 GiB) to float32 on 15GB Tesla T4 GPUs.
+    for param in model.parameters():
+        param.requires_grad = False
+    if tcfg["gradient_checkpointing"]:
+        if hasattr(model, "gradient_checkpointing_enable"):
+            try:
+                model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+            except TypeError:
+                model.gradient_checkpointing_enable()
+        if hasattr(model, "enable_input_require_grads"):
+            model.enable_input_require_grads()
+        else:
+            def _make_inputs_require_grad(_module, _inp, output):
+                if hasattr(output, "requires_grad_"):
+                    output.requires_grad_(True)
+            model.get_input_embeddings().register_forward_hook(_make_inputs_require_grad)
 
     target_modules = resolve_language_target_modules(model, list(cfg["lora"]["target_modules"]))
     print(f"LoRA target_modules: {target_modules}")
