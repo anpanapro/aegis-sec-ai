@@ -11,9 +11,12 @@ import gc
 import inspect
 import json
 import math
+import os
 from pathlib import Path
 import shutil
 import yaml
+
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
 
 
 def load_config(path: Path) -> dict:
